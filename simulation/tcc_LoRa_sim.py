@@ -10,9 +10,10 @@ Made by Vitor Carvalho: https://github.com/VItor999
 
 import TX_RX_SIM as simulation
 import time
-from tcc import Configurations as config
-from tcc import SimpleLogger as logger
-from tcc import functions as f
+from lora_ber import ALARM_SOUND
+from lora_ber import Configurations as config
+from lora_ber import SimpleLogger as logger
+from lora_ber import functions as f
 from tqdm import tqdm as prog_bar
 import random
 if __name__ == "__main__":
@@ -152,7 +153,7 @@ if __name__ == "__main__":
                     log.global_logger.info(f'End time {formatted_date_time}')
                     log.global_logger.info(f'Total time spent: {formatted_duration}')
                     if (conf.sound):
-                        f.play_sound_multiple_times('/home/vcarv/TCC/tcc_aux/tcc/alarm.wav',1)
+                        f.play_sound_multiple_times(ALARM_SOUND,1)
                  
         if (conf.sound):
-            f.play_sound_multiple_times('/home/vcarv/TCC/tcc_aux/tcc/alarm.wav',5)
+            f.play_sound_multiple_times(ALARM_SOUND,5)

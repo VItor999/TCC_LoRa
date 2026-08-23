@@ -1,6 +1,7 @@
-from tcc import Configurations as config
-from tcc import functions as f
-from tcc import SimpleLogger as logger 
+from lora_ber import ALARM_SOUND
+from lora_ber import Configurations as config
+from lora_ber import functions as f
+from lora_ber import SimpleLogger as logger 
 import zmq
 import serial 
 import time
@@ -276,7 +277,7 @@ if __name__ == "__main__":
                         run_rx_thread = False
                         mutex_rx_sdr.release() 
                         rx_thread.join() 
-                        f.play_sound_multiple_times('/home/vcarv/TCC/tcc_aux/tcc/alarm.wav',1)
+                        f.play_sound_multiple_times(ALARM_SOUND,1)
                         option = input(f'(Re)Insert attenuation level (dBm), or type exit to quit (or write q){i}:\t')
 
         stop_program()

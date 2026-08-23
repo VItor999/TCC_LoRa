@@ -1,6 +1,6 @@
-from tcc import Configurations as config
-from tcc import functions as f
-from tcc import SimpleLogger as logger 
+from lora_ber import Configurations as config
+from lora_ber import functions as f
+from lora_ber import SimpleLogger as logger 
 import zmq
 import serial 
 import time
