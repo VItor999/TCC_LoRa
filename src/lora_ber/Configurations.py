@@ -73,6 +73,8 @@ class Configurations:
                                 \n\t1 - Output: Previous output and the number of messages received correctly. \
                                 \n\t2 - Output: Previous output of messages received correctly and the BER considering the missing and received messages.')
         parser.add_argument('--sound', type=int, default=1, help='Disable sound if set to 0 (1 == default)')
+        parser.add_argument('--doppler_point', type=float, help='Instant of the satellite trajectory (in seconds, 0 == closest approach) used to compute the Doppler shift/rate')
+        parser.add_argument('--sat_altitute', type=float, help='Altitude of the satellite circular orbit in meters')
         args = parser.parse_args()
         return args
 
@@ -369,4 +371,24 @@ class Configurations:
     @property
     def sound(self):
         return bool(self.simulation['sound'])
+
+    @property
+    def doppler_point(self):
+        '''
+        Instant of the satellite pass used by the Doppler simulation (t_tx).
+
+        :return: Time in seconds relative to the closest approach (0 == closest approach).
+        :rtype: float
+        '''
+        return float(self.simulation.get('doppler_point', 0.0))
+
+    @property
+    def sat_altitute(self):
+        '''
+        Altitude of the satellite circular orbit used by the Doppler model.
+
+        :return: Altitude in meters.
+        :rtype: float
+        '''
+        return float(self.simulation.get('sat_altitute', 550e3))
  
