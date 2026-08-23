@@ -5,7 +5,8 @@ import logging as lg
 import matplotlib.pyplot as plt
 import re
 from tqdm import tqdm as progress_bar
-import simpleaudio as sa
+import shutil
+import subprocess
 import pandas as pd
 """
 Potential Improvements:
@@ -622,11 +623,50 @@ def sort_key(filename, fixed_part=None, fixed_value=None):
         # If nothing is fixed, sort by X, then YY, then ZZZZZZ
         return (x, yy, zzzzzz)
 
+# Command line players tried, in order, by play_sound_multiple_times. Each entry
+# is the executable plus the flags that make it play once and stay quiet.
+_SOUND_PLAYERS = (
+    ('pw-play', []),
+    ('paplay', []),
+    ('aplay', ['-q']),
+    ('ffplay', ['-nodisp', '-autoexit', '-loglevel', 'quiet']),
+    ('play', ['-q']),
+)
+
+
+def _find_sound_player():
+    """Return (executable_path, flags) for the first available player, or None."""
+    for name, flags in _SOUND_PLAYERS:
+        path = shutil.which(name)
+        if path:
+            return path, flags
+    return None
+
+
 def play_sound_multiple_times(file_path, times):
-    wave_obj = sa.WaveObject.from_wave_file(file_path)
+    """Play file_path `times` times, blocking until each playback finishes.
+
+    Playback is delegated to whichever command line player the system provides
+    instead of an in-process audio library: the alarm only marks the end of a
+    long simulation, so it must never be able to take the run down with it.
+    Any problem (no player installed, player exits non-zero) is logged and
+    ignored.
+    """
+    player = _find_sound_player()
+    if player is None:
+        lg.getLogger(__name__).warning(
+            'No audio player found (tried %s); skipping alarm sound.',
+            ', '.join(name for name, _ in _SOUND_PLAYERS))
+        return
+    executable, flags = player
     for _ in range(times):
-        play_obj = wave_obj.play()
-        play_obj.wait_done()  # Wait until sound has finished playing
+        try:
+            subprocess.run([executable, *flags, file_path], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            lg.getLogger(__name__).warning(
+                'Could not play %s with %s: %s', file_path, executable, exc)
+            return
 
 def append_xyz_data(x_file_path, y_file_path, z_file_path, output_file_path):
     # Read the X, Y, and Z data from their respective CSV files

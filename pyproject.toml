@@ -24,7 +24,6 @@ dependencies = [
     "matplotlib>=3.5",
     "tqdm>=4.62",
     "gmpy2>=2.1",
-    "simpleaudio>=1.0.4",
 ]
 
 [project.optional-dependencies]

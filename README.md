@@ -37,11 +37,16 @@ pip install -r requirements.txt
 pip install -e . --no-deps
 ```
 
-`gmpy2` needs the GMP/MPFR/MPC headers and `simpleaudio` needs ALSA; on Debian/Ubuntu:
+`gmpy2` needs the GMP/MPFR/MPC headers; on Debian/Ubuntu:
 
 ```bash
-sudo apt install libgmp-dev libmpfr-dev libmpc-dev libasound2-dev
+sudo apt install libgmp-dev libmpfr-dev libmpc-dev
 ```
+
+The end-of-run alarm sound (`sound=True` in `config.ini`) is played through a
+command line player — `pw-play`, `paplay`, `aplay`, `ffplay` or `play`,
+whichever is found first. If none is installed the alarm is skipped with a
+warning; everything else works unchanged.
 
 Note that the GNU Radio bindings used by `simulation/` and `pratica/` are **not**
 pip-installable dependencies — install GNU Radio and `gr-lora_sdr` separately.
