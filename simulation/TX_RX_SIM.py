@@ -7,7 +7,7 @@
 # GNU Radio Python Flow Graph
 # Title: Tx Rx Sim
 # Author: vcarv
-# GNU Radio version: 3.10.1.1
+# GNU Radio version: 3.10.9.2
 
 from gnuradio import blocks
 import pmt
@@ -55,8 +55,9 @@ class TX_RX_SIM(gr.top_block):
         ##################################################
         # Blocks
         ##################################################
-        self.lora_sdr_whitening_0 = lora_sdr.whitening(False,',')
-        self.lora_sdr_modulate_0 = lora_sdr.modulate(sf, samp_rate, bw, [8,16], int(20*2**sf*samp_rate/bw),8)
+
+        self.lora_sdr_whitening_0 = lora_sdr.whitening(False,False,',','packet_len')
+        self.lora_sdr_modulate_0 = lora_sdr.modulate(sf, samp_rate, bw, [8,16], (int(20*2**sf*samp_rate/bw)),8)
         self.lora_sdr_modulate_0.set_min_output_buffer(10000000)
         self.lora_sdr_interleaver_0 = lora_sdr.interleaver(cr, sf, 0, 125000)
         self.lora_sdr_header_decoder_1 = lora_sdr.header_decoder(bool(impl_head), 3, 255, False, 0, False)
@@ -65,11 +66,11 @@ class TX_RX_SIM(gr.top_block):
         self.lora_sdr_hamming_dec_0 = lora_sdr.hamming_dec(soft_decoding)
         self.lora_sdr_gray_mapping_0 = lora_sdr.gray_mapping( bool(soft_decoding))
         self.lora_sdr_gray_demap_0 = lora_sdr.gray_demap(sf)
-        self.lora_sdr_frame_sync_0 = lora_sdr.frame_sync(int(center_freq), bw, sf, impl_head, [18], int(samp_rate/bw),8)
+        self.lora_sdr_frame_sync_0 = lora_sdr.frame_sync(int(center_freq), bw, sf, impl_head, [18], (int(samp_rate/bw)),8)
         self.lora_sdr_fft_demod_0 = lora_sdr.fft_demod( soft_decoding, True)
         self.lora_sdr_dewhitening_0 = lora_sdr.dewhitening()
         self.lora_sdr_deinterleaver_0 = lora_sdr.deinterleaver( soft_decoding)
-        self.lora_sdr_crc_verif_0 = lora_sdr.crc_verif( False, False)
+        self.lora_sdr_crc_verif_0 = lora_sdr.crc_verif( 1, False)
         self.lora_sdr_add_crc_0 = lora_sdr.add_crc(bool(has_crc))
         self.channels_channel_model_0 = channels.channel_model(
             noise_voltage=noise,
@@ -78,7 +79,7 @@ class TX_RX_SIM(gr.top_block):
             taps=taps,
             noise_seed=noise_seed,
             block_tags=False)
-        self.blocks_throttle_0 = blocks.throttle(gr.sizeof_char*1, samp_rate,True)
+        self.blocks_throttle2_0 = blocks.throttle( gr.sizeof_char*1, samp_rate, True, 0 if "auto" == "auto" else max( int(float(0.1) * samp_rate) if "auto" == "time" else int(0.1), 1) )
         self.blocks_selector_0 = blocks.selector(gr.sizeof_char*1,has_crc,0)
         self.blocks_selector_0.set_enabled(True)
         self.blocks_file_source_1 = blocks.file_source(gr.sizeof_char*1, in_file, False, 0, 0)
@@ -91,9 +92,9 @@ class TX_RX_SIM(gr.top_block):
         # Connections
         ##################################################
         self.msg_connect((self.lora_sdr_header_decoder_1, 'frame_info'), (self.lora_sdr_frame_sync_0, 'frame_info'))
-        self.connect((self.blocks_file_source_1, 0), (self.blocks_throttle_0, 0))
+        self.connect((self.blocks_file_source_1, 0), (self.blocks_throttle2_0, 0))
         self.connect((self.blocks_selector_0, 0), (self.blocks_file_sink_0_0, 0))
-        self.connect((self.blocks_throttle_0, 0), (self.lora_sdr_whitening_0, 0))
+        self.connect((self.blocks_throttle2_0, 0), (self.lora_sdr_whitening_0, 0))
         self.connect((self.channels_channel_model_0, 0), (self.lora_sdr_frame_sync_0, 0))
         self.connect((self.lora_sdr_add_crc_0, 0), (self.lora_sdr_hamming_enc_0, 0))
         self.connect((self.lora_sdr_crc_verif_0, 0), (self.blocks_selector_0, 1))
@@ -179,7 +180,7 @@ class TX_RX_SIM(gr.top_block):
 
     def set_samp_rate(self, samp_rate):
         self.samp_rate = samp_rate
-        self.blocks_throttle_0.set_sample_rate(self.samp_rate)
+        self.blocks_throttle2_0.set_sample_rate(self.samp_rate)
 
     def get_sf(self):
         return self.sf
@@ -189,7 +190,6 @@ class TX_RX_SIM(gr.top_block):
         self.lora_sdr_gray_demap_0.set_sf(self.sf)
         self.lora_sdr_hamming_enc_0.set_sf(self.sf)
         self.lora_sdr_interleaver_0.set_sf(self.sf)
-        self.lora_sdr_modulate_0.set_sf(self.sf)
 
     def get_soft_decoding(self):
         return self.soft_decoding
