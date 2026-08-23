@@ -1,4 +1,4 @@
-from tcc import functions as f
+from lora_ber import functions as f
 import os 
 import json
 import plotly.graph_objects as graph
